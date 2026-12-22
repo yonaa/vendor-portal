@@ -42,6 +42,7 @@ await click($('[data-qf=revision]')); ok($$('tbody tr').length === 2, 'revision 
 await click($('[data-qf=open]'));
 // review my registration
 await nav('vendor-me'); ok(txt().includes('Checks'), 'review tab');
+ok($('#nav a.on')?.getAttribute('href') === '#queue', 'queue nav on for vendor in review');
 await click($('#a-start')); ok(txt().includes('Mark each document'), 'started review');
 for (const k of $$('[data-doc][data-v=ok]').map(b => b.dataset.doc)) await click($(`[data-doc=${k}][data-v=ok]`));
 ok(!$('#a-ver').disabled, 'verify enabled');
@@ -65,6 +66,7 @@ ok(!$('#resub').disabled, 'resubmit enabled'); await click($('#resub')); ok(txt(
 // active vendor: bank change + renew
 await click($('#asb')); await click($('[data-as=v2]')); ok(txt().includes('Expiring documents'), 'expiring shown');
 await click($('#bankreq')); ok($('#dlg').open, 'bank dialog');
+ok($('#f-nb').value && /^\d{10}$/.test($('#f-na').value) && $('#f-nh').value, 'bank dialog prefilled');
 // procurement bank change
 await click($('[data-role=proc]')); await nav('vendor-v1'); ok(txt().includes('Waiting for Finance verification'), 'bank panel');
 ok($('#bk-ok').disabled, 'needs call-back'); $('#cb-call').checked = true; $('#cb-call').dispatchEvent(new w.Event('input', { bubbles: true }));
