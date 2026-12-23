@@ -4,6 +4,12 @@ const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': 
 
 /* ---------- i18n: English is the key, Indonesian looked up ---------- */
 const ID = {
+  'Uploaded SK is for the 2015 deed. Please upload the SK for the latest amendment (2023).': 'SK yang diunggah untuk akta 2015. Mohon unggah SK untuk perubahan terakhir (2023).',
+  'Account holder on the bank letter is "Felix Tjandra", not the company. Company account required.': 'Pemilik rekening di surat bank adalah "Felix Tjandra", bukan perusahaan. Harus rekening perusahaan.',
+  'Two items need revision before we continue.': 'Dua dokumen perlu direvisi sebelum kami lanjutkan.',
+  "Halal certificate is in the farm cooperative's name. Upload yours, or a letter from the cooperative.": 'Sertifikat halal atas nama koperasi petani. Unggah milik Anda, atau surat dari koperasi.',
+  'Halal certificate holder must match the registrant.': 'Pemilik sertifikat halal harus sama dengan pendaftar.',
+  'Director is the brother-in-law of a Kalandra warehouse supervisor (Cikarang).': 'Direktur adalah ipar pengawas gudang Kalandra (Cikarang).',
   'Supplier portal': 'Portal pemasok', 'Vendor': 'Vendor', 'Procurement': 'Procurement', 'Viewing as': 'Dilihat sebagai',
   'Dashboard': 'Dasbor', 'Review queue': 'Antrian review', 'Vendors': 'Vendor', 'My registration': 'Registrasi saya', 'Check status': 'Cek status', 'Register': 'Daftar',
   'Theme': 'Tema', 'Dark': 'Gelap', 'Light': 'Terang', 'System': 'Sistem', 'Reset demo data': 'Reset data demo', 'Settings': 'Pengaturan', 'Language': 'Bahasa', 'View': 'Tampilan', 'Role': 'Peran',
@@ -238,7 +244,7 @@ const vPortal = v => {
   const rev = v.docs.filter(d => d.st === 'rev'), expd = v.docs.filter(d => ['exp', 'soon'].includes(docState(d)));
   let main = '';
   if (v.status === 'revision') main += `<section class="card" style="border:1px solid var(--h-orange)"><div class="head"><h2>${rev.length} ${t('items need your attention')}</h2></div><p class="muted">${t('Upload a corrected file for each item, then resubmit.')}</p>
-    ${rev.map(d => `<div class="rep"><div class="strong">${esc(docN(d.k))}</div><div class="note w">${I.warn}<div><div class="s strong">${t('Note from procurement')}</div>${esc(d.note)}</div></div>
+    ${rev.map(d => `<div class="rep"><div class="strong">${esc(docN(d.k))}</div><div class="note w">${I.warn}<div><div class="s strong">${t('Note from procurement')}</div>${esc(t(d.note))}</div></div>
       <div class="up ${d.fix ? 'has' : ''}">${I.file}<div class="grow s">${d.fix ? `<span class="fn">${esc(d.fix.name)}</span> · <span class="num">${kb(d.fix.size)}</span>` : `<span class="muted">${t('PDF, JPG or PNG, up to 5 MB')}</span>`}</div><label class="btn sm q" for="fx-${d.k}">${I.up}${d.fix ? t('Replace') : t('Upload')}<input type="file" id="fx-${d.k}" data-fix="${d.k}" accept=".pdf,.jpg,.jpeg,.png"></label></div></div>`).join('')}
     <div class="row"><button class="btn" id="resub" ${rev.every(d => d.fix) ? '' : 'disabled'}>${t('Resubmit')}</button></div></section>`;
   if (v.status === 'rejected') main += `<section class="note d">${I.warn}<div><div class="strong">${t('Your registration was not approved')}</div>${esc(v.reason)}</div></section>`;
@@ -326,7 +332,7 @@ const checks = v => {
     { l: 'NPWP not registered to another vendor', ok: !dup, x: dup ? `${t('Same NPWP as')} <button class="lk" data-go="vendor-${dup.id}">${esc(dup.name)}</button>` : '' },
     { l: 'Not on the blacklist', ok: !bl, x: bl ? esc(bl.why) : '' },
     { l: 'Bank holder = legal name', ok: norm(v.bank.holder) === norm(v.name), x: norm(v.bank.holder) !== norm(v.name) ? esc(v.bank.holder) : '' },
-    { l: 'No conflict of interest declared', ok: !v.coi, w: 1, x: v.coi ? `${t('Declared')}: ${esc(v.coiNote)}` : '' },
+    { l: 'No conflict of interest declared', ok: !v.coi, w: 1, x: v.coi ? `${t('Declared')}: ${esc(t(v.coiNote))}` : '' },
     { l: 'Required documents present', ok: !miss.length, x: miss.map(docN).join(', ') },
     { l: 'No expired documents', ok: !expd.length, x: expd.map(d => docN(d.k)).join(', ') },
   ];
@@ -337,7 +343,7 @@ const attention = () => {
     if (v.bankChange?.st === 'pending') out.push({ v, k: 'Bank account change', c: 'red', x: `${esc(v.bankChange.from.bank)} → ${esc(v.bankChange.to.bank)} · ${ago(v.bankChange.req)}` });
     if (PIPE.includes(v.status) && v.status !== 'revision' && -dTo(v.submitted) > 5) out.push({ v, k: 'over SLA', c: 'orange', x: `${t(STATUS[v.status].n)} · ${ago(v.submitted)}` });
     if (PIPE.includes(v.status) && S.vendors.some(x => x.id !== v.id && x.npwp === v.npwp)) out.push({ v, k: 'Possible duplicate', c: 'red', x: 'NPWP' });
-    if (PIPE.includes(v.status) && v.coi) out.push({ v, k: 'Conflict of interest', c: 'orange', x: esc(v.coiNote) });
+    if (PIPE.includes(v.status) && v.coi) out.push({ v, k: 'Conflict of interest', c: 'orange', x: esc(t(v.coiNote)) });
     if (v.status === 'active') v.docs.filter(d => ['exp', 'soon'].includes(docState(d))).forEach(d => out.push({ v, k: docState(d) === 'exp' ? 'Expired' : 'Expiring', c: docState(d) === 'exp' ? 'red' : 'orange', x: `${esc(docN(d.k))} · ${dTo(d.exp) < 0 ? t('Expired') : dTo(d.exp) + ' ' + t('days left')}` }));
   });
   return out;
@@ -419,7 +425,7 @@ const reviewTab = v => {
   const editable = v.status === 'review';
   const docs = v.docs.map(d => `<div class="dc"><div class="row">${I.file}<div><div class="strong">${esc(docN(d.k))}</div><div class="s muted"><span class="num">${esc(d.file)}</span> · ${kb(d.size)}${d.exp ? ` · ${t('Valid until')} ${expTag(d)}` : ''}</div></div></div>
     ${editable ? `<div class="sg"><button data-doc="${d.k}" data-v="ok" aria-pressed="${d.st === 'ok'}">${t('OK')}</button><button data-doc="${d.k}" data-v="rev" aria-pressed="${d.st === 'rev'}">${t('Needs revision')}</button></div>` : `<span class="badge ${d.st === 'ok' ? 'st-green' : d.st === 'rev' ? 'st-orange' : 'st-grey'}"><i></i>${t(d.st === 'ok' ? 'OK' : d.st === 'rev' ? 'Needs revision' : 'Not checked')}</span>`}
-    ${editable && d.st === 'rev' ? `<textarea id="n-${d.k}" data-note="${d.k}" placeholder="${t('What should the vendor fix?')}" aria-label="${t('What should the vendor fix?')}">${esc(d.note)}</textarea>` : !editable && d.note && d.st === 'rev' ? `<div class="note w s" style="grid-column:1/-1">${esc(d.note)}</div>` : ''}</div>`).join('');
+    ${editable && d.st === 'rev' ? `<textarea id="n-${d.k}" data-note="${d.k}" placeholder="${t('What should the vendor fix?')}" aria-label="${t('What should the vendor fix?')}">${esc(t(d.note))}</textarea>` : !editable && d.note && d.st === 'rev' ? `<div class="note w s" style="grid-column:1/-1">${esc(t(d.note))}</div>` : ''}</div>`).join('');
   const marked = v.docs.every(d => d.st !== 'pending'), anyRev = v.docs.some(d => d.st === 'rev'), notesOk = v.docs.every(d => d.st !== 'rev' || d.note.trim());
   let dec = '';
   if (v.status === 'submitted') dec = `<button class="btn" id="a-start">${t('Assign to me')} · ${t('Start review')}</button>`;
@@ -435,7 +441,7 @@ const reviewTab = v => {
   }
   if (v.status !== 'revision') dec += `<button class="btn dg" id="a-rej">${t('Reject')}</button>`;
   return `<div class="rv"><div class="col" style="gap:15px"><section class="card"><div class="head"><h2>${t('Documents')}</h2><span class="muted s num">${v.docs.length}</span></div><div>${docs}</div></section>
-  ${v.notes.length ? `<section class="card"><h2>${t('Note from procurement')}</h2>${v.notes.map(n => `<div class="s"><span class="strong">${esc(who(n.who))}</span> · ${fD(n.t)}<br>${esc(n.txt)}</div>`).join('')}</section>` : ''}</div>
+  ${v.notes.length ? `<section class="card"><h2>${t('Note from procurement')}</h2>${v.notes.map(n => `<div class="s"><span class="strong">${esc(who(n.who))}</span> · ${fD(n.t)}<br>${esc(t(n.txt))}</div>`).join('')}</section>` : ''}</div>
   <aside><section class="card"><div class="head"><h2>${t('Checks')}</h2><span class="s ${fails ? 'd-t' : warns ? 'w-t' : 'ok-t'} strong">${fails + warns ? fails + warns + ' ' + t('flag') : I.ok}</span></div><p class="s muted">${t('Automatic checks run on every registration.')}</p>
   ${C.map(c => `<div class="ck"><b class="${c.ok ? 'p' : c.w ? 'w' : 'f'}">${c.ok ? I.ok : c.w ? '!' : I.x}</b><div><div class="${c.ok ? '' : 'strong'}">${t(c.l)}</div>${!c.ok && c.x ? `<div class="s muted">${c.x}</div>` : ''}</div></div>`).join('')}</section>
   <section class="card"><h2>${t('Decision')}</h2>${dec}</section></aside></div>`;

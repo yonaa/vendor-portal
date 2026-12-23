@@ -90,6 +90,7 @@ await click($('.pop .mob [data-lang=en]'));
 await click($('#more')); await click($('.pop .mob [data-role=proc]')); ok(!$('.pop') && $('#nav').textContent.includes('Dashboard'), 'menu role switch');
 await nav('queue'); ok($$('.stk tbody td[data-l]').length && $('.stk tbody td:nth-child(2)').dataset.l === 'Company', 'stacked table labels');
 await nav('dashboard'); ok($$('.bar.att').length && !$('.bar.att[style]'), 'attention rows use class');
+await click($('[data-lang=id]')); await nav('dashboard'); ok(/ipar pengawas gudang/.test($('#view').textContent) && !/brother-in-law/.test($('#view').textContent), 'reviewer notes are translated'); await click($('[data-lang=en]'));
 ok(!errs.length, 'no errors ' + errs.join(' | '));
 console.log(`${pass}/${pass + fail}`);
 })().catch(e => { console.log('CRASH', e.message); console.log(`${pass}/${pass + fail}`); });
