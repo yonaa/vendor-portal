@@ -448,7 +448,7 @@ const NAV = {
 };
 const AS = () => [['new', t('New applicant (you)'), V('me') ? t(STATUS[V('me').status].n) : t('Draft')], ['v20', V('v20').name, t('revision requested')], ['v1', V('v1').name, t('active')], ['v2', V('v2').name, t('active')], ['v17', V('v17').name, t('in review')]];
 let pop = null;
-const shell = () => {
+const shell = () => { densSide = S.role; applyDens();
   const r = S.role, rt = route(), cv = rt.startsWith('vendor-') && V(rt.slice(7)), cur = cv ? listOf(cv) : rt.split('-')[0];
   const qn = S.vendors.filter(v => ['submitted', 'review'].includes(v.status)).length;
   const as = AS().find(a => a[0] === S.as) || AS()[0];
@@ -458,7 +458,7 @@ const shell = () => {
   <nav id="nav">${NAV[r].filter(([k]) => !(k === 'register' && (S.as !== 'new' || V('me')))).map(([k, l]) => `<a href="#${k}" class="${cur === k ? 'on' : ''}">${t(l)}${k === 'queue' && qn ? `<span class="n">${qn}</span>` : ''}</a>`).join('')}</nav><span class="sp"></span>
   ${r === 'vendor' ? `<div class="ddw"><button class="dd" id="asb" aria-haspopup="true" aria-expanded="${pop === 'as'}"><span class="muted s lbl">${t('Viewing as')}</span> <span class="ell">${esc(as[1].length > 22 ? as[1].slice(0, 21) + '…' : as[1])}</span> ${I.chev}</button>${pop === 'as' ? `<div class="pop" role="menu">${AS().map(([k, n, s]) => `<button role="menuitemradio" aria-checked="${S.as === k}" data-as="${k}"><span class="strong">${esc(n)}</span><small>${esc(s)}</small></button>`).join('')}</div>` : ''}</div>` : ''}
   <span class="dsk">${roleSg}</span><span class="dsk">${langSg}</span>
-  <div class="ddw"><button class="ghost" id="more" aria-label="${t('Settings')}" aria-haspopup="true" aria-expanded="${pop === 'more'}">${I.more}</button>${pop === 'more' ? `<div class="pop" role="menu"><div class="mob"><div class="over" style="padding:6px 12px">${t('View')}</div><div style="padding:4px 8px">${roleSg}</div><div class="over" style="padding:6px 12px">${t('Language')}</div><div style="padding:4px 8px">${langSg}</div></div><div class="over" style="padding:6px 12px">${t('Theme')}</div>${[['', 'System'], ['dark', 'Dark'], ['light', 'Light']].map(([k, l]) => `<button role="menuitemradio" aria-checked="${S.theme === k}" data-theme="${k}">${t(l)}</button>`).join('')}<hr style="border:0;height:1px;background:var(--line2)"><button role="menuitem" id="reset">${t('Reset demo data')}</button></div>` : ''}</div>`;
+  <div class="ddw"><button class="ghost" id="more" aria-label="${t('Settings')}" aria-haspopup="true" aria-expanded="${pop === 'more'}">${I.more}</button>${pop === 'more' ? `<div class="pop" role="menu"><div class="mob"><div class="over" style="padding:6px 12px">${t('View')}</div><div style="padding:4px 8px">${roleSg}</div><div class="over" style="padding:6px 12px">${t('Language')}</div><div style="padding:4px 8px">${langSg}</div></div>${densMenu()}<div class="over" style="padding:6px 12px">${t('Theme')}</div>${[['', 'System'], ['dark', 'Dark'], ['light', 'Light']].map(([k, l]) => `<button role="menuitemradio" aria-checked="${S.theme === k}" data-theme="${k}">${t(l)}</button>`).join('')}<hr style="border:0;height:1px;background:var(--line2)"><button role="menuitem" id="reset">${t('Reset demo data')}</button></div>` : ''}</div>`;
 };
 const route = () => { const h = location.hash.slice(1); if (h) return h; return S.role === 'vendor' ? 'home' : 'dashboard'; };
 const render = () => {
