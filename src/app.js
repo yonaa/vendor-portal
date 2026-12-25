@@ -17,7 +17,7 @@ const ID = {
   'New applicant (you)': 'Pendaftar baru (Anda)',
   'Become a Kalandra supplier': 'Jadi pemasok Kalandra',
   'We distribute coffee, dairy, syrups, dry goods, packaging and kitchen equipment to 1,800 cafés, restaurants and hotels across Java and Bali. Register once; our procurement team reviews within 5 working days.': 'Kami mendistribusikan kopi, susu, sirup, bahan kering, kemasan dan peralatan dapur ke 1.800 kafe, restoran dan hotel di Jawa dan Bali. Cukup daftar sekali; tim procurement kami me-review dalam 5 hari kerja.',
-  'Start registration': 'Mulai registrasi', 'Continue registration': 'Lanjutkan registrasi', 'Have a registration number?': 'Sudah punya nomor registrasi?',
+  'parts filled in': 'bagian sudah terisi', 'you were at': 'terakhir di', 'check them, then submit': 'periksa, lalu kirim', 'Start registration': 'Mulai registrasi', 'Continue registration': 'Lanjutkan registrasi', 'Have a registration number?': 'Sudah punya nomor registrasi?',
   'What you need': 'Yang perlu disiapkan', 'About 20 minutes. Your progress saves as you type, so you can stop and come back.': 'Sekitar 20 menit. Isian tersimpan otomatis, jadi bisa berhenti dan lanjut nanti.',
   'How it works': 'Cara kerjanya',
   'Fill in and submit': 'Isi dan kirim', 'Document check': 'Cek dokumen', 'Due diligence': 'Due diligence', 'Approval': 'Persetujuan', 'Active vendor': 'Vendor aktif',
@@ -232,7 +232,7 @@ const landing = () => {
   const done = validate(m).filter(e => !Object.keys(e).length).length;
   return `<section class="g2" style="align-items:center">
     <div class="col" style="gap:18px"><h1 class="hh">${t('Become a Kalandra supplier')}</h1><p style="font-size:17px">${t('We distribute coffee, dairy, syrups, dry goods, packaging and kitchen equipment to 1,800 cafés, restaurants and hotels across Java and Bali. Register once; our procurement team reviews within 5 working days.')}</p>
-    ${m.started ? `<div class="col"><div class="row"><span class="strong">${t('Step')} ${m.step + 1} ${t('of')} 8</span><span class="muted">· ${esc(t(STEPS[m.step]))}</span></div><span class="track"><i style="width:${done / 8 * 100}%"></i></span></div>` : ''}
+    ${m.started ? `<div class="col"><div class="row"><span class="strong">${done} ${t('of')} 8 ${t('parts filled in')}</span><span class="muted">· ${done < 8 ? t('you were at') + ' ' + esc(t(STEPS[m.step])) : t('check them, then submit')}</span></div><span class="track"><i style="width:${done / 8 * 100}%"></i></span></div>` : ''}
     <div class="row wrap"><a class="btn" href="#register">${m.started ? t('Continue registration') : t('Start registration')}</a><a class="btn q" href="#track">${t('Have a registration number?')}</a></div>
     <p class="demo">${t('Demo data. Fictional company, people and vendors.')}</p></div>
     <div class="card"><h2>${t('How it works')}</h2>${timeline({ status: 'submitted', submitted: '', audit: [] }).replace(/class="cur"/, 'class=""')}</div></section>
