@@ -219,7 +219,7 @@ const timeline = v => {
 const docTable = (v, renew) => `<div class="scroll"><table class="tbl stk"><thead><tr><th>${t('Documents')}</th><th>${t('File')}</th><th>${t('Valid until')}</th>${renew ? '<th></th>' : ''}</tr></thead><tbody>${v.docs.map(d => `<tr><td class="strong">${esc(docN(d.k))}</td><td><span class="num s">${esc(d.file)}</span> <span class="muted s">${kb(d.size)}</span></td><td>${expTag(d)}</td>${renew ? `<td>${docState(d) === 'exp' || docState(d) === 'soon' ? `<button class="btn sm" data-renew="${d.k}">${t('Renew')}</button>` : ''}</td>` : ''}</tr>`).join('')}</tbody></table></div>`;
 const mask = a => '•••• ' + String(a).slice(-4);
 const kpiBox = (v, l, x, href) => `<a class="kpi" href="#${href}"><span class="v">${v}</span><span class="l">${esc(l)}</span>${x ? `<span class="x">${x}</span>` : ''}</a>`;
-const barRows = (rows, max) => `<div class="bars">${rows.map(r => `<a class="bar" href="#${r.href}" style="--c:${r.c || 'var(--accent)'}"><span class="s strong">${esc(r.l)}</span><span><span class="b" style="display:block;width:${max ? Math.max(2, r.n / max * 100) : 0}%"></span></span><span class="n">${r.n}</span></a>`).join('')}</div>`;
+const barRows = (rows, max) => `<div class="bars">${rows.map(r => `<a class="bar" href="#${r.href}" style="--c:${r.c || 'var(--accent-g)'}"><span class="s strong">${esc(r.l)}</span><span><span class="b" style="display:block;width:${max ? Math.max(2, r.n / max * 100) : 0}%"></span></span><span class="n">${r.n}</span></a>`).join('')}</div>`;
 
 /* ---------- vendor side ---------- */
 const vHome = () => {
