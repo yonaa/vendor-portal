@@ -510,9 +510,9 @@ document.addEventListener('change', e => {
 document.addEventListener('submit', e => {
   e.preventDefault();
   if (e.target.id === 'wzf') { const m = S.me, E = validate(m); m.tried[m.step] = 1;
-    if (m.step < 7) { if (!Object.keys(E[m.step]).length) m.step++; save(); render(); scrollTo(0, 0); if (Object.keys(E[m.step] || {}).length && m.tried[m.step]) {} return; }
+    if (m.step < 7) { const ok = !Object.keys(E[m.step]).length; if (ok) m.step++; save(); render(); scrollTo(0, 0); if (!ok) $('.field.err input, .field.err select, .field.err textarea')?.focus(); return; }
     STEPS.forEach((_, i) => m.tried[i] = 1);
-    if (E.some(x => Object.keys(x).length)) { save(); render(); return; }
+    const bad = E.findIndex(x => Object.keys(x).length); if (bad >= 0) { m.step = bad; save(); render(); scrollTo(0, 0); $('.field.err input, .field.err select, .field.err textarea')?.focus(); return; } // back to the first part with something missing
     submitMe(); }
   if (e.target.id === 'trk') { S.tq = { reg: $('#f-t_reg').value, mail: $('#f-t_mail').value, done: 1 }; render(); }
 });
